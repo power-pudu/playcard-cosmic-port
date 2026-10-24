@@ -112,7 +112,7 @@ Presets live in [`CMakePresets.json`](CMakePresets.json):
 
 | Preset | Host → target |
 |---|---|
-| `windows-msvc` | Windows, Visual Studio 2022 x64 |
+| `windows-msvc` | Windows, newest installed Visual Studio (2022 or later), x64 |
 | `windows-mingw` | Windows, MinGW-w64 / LLVM-MinGW |
 | `linux` | Linux native |
 | `macos` | macOS universal (arm64 + x86_64), 11.0+ |
@@ -124,7 +124,8 @@ Binaries are written to `build/<preset>/`.
 
 ### Windows
 
-Visual Studio 2022 with the *Desktop development with C++* workload:
+Visual Studio 2022 or later with the *Desktop development with C++* workload
+(CMake picks the newest installed version):
 
 ```bash
 cmake --preset windows-msvc
