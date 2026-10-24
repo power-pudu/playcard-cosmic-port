@@ -1,0 +1,11 @@
+/build/
+/out/
+/data/
+/mods/
+/extracted/
+*.exe
+*.avi
+.vs/
+.vscode/
+.idea/
+compile_commands.json
