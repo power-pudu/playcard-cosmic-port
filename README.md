@@ -1,5 +1,7 @@
 # Playcard Cosmic — native cross-platform port
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A modern C++20 / SDL3 reimplementation of **Cosmic** (Cube / Playcard, 2000),
 a Windows 95 DirectX shoot-'em-up released as *Pocket Playcard Game #11*. The
 game logic was reverse-engineered from the original `COSMIC.EXE` and rebuilt on
@@ -39,7 +41,8 @@ The game data is **only needed to run** the port; building does not need it.
 1. Download **`Pocket Playcard Game #11 - Cosmic.iso`** (≈25 MB) from the
    *ISO Files* folder of
    [archive.org/details/pocket_playcard_games](https://archive.org/details/pocket_playcard_games).
-2. Open the ISO and copy two files out of it:
+2. That's all: the game reads the ISO directly (see below). Only if you'd rather
+   have loose files, open the ISO and copy two files out of it:
    * **Windows**: double-click the `.iso` to mount it as a drive.
    * **macOS**: double-click it, or run `hdiutil attach "Pocket Playcard Game #11 - Cosmic.iso"`.
    * **Linux**: `7z x "Pocket Playcard Game #11 - Cosmic.iso"`, or mount it with
@@ -53,10 +56,23 @@ cosmic.exe   (24 MB — code *and* every sprite and sound, as Win32 resources)
 intro.avi    (Cinepak intro movie)
 ```
 
-Copy `cosmic.exe` and `intro.avi` into a folder called `data` next to the
-port's executable. The port searches, in order:
+The easiest way to play is **[RecompLauncher](https://recomplauncher.com)**: install
+the game there, pick the `.iso` when it asks for your copy, and press Play. It
+checks the disc image, keeps your settings on the game's page, and backs up the
+high score.
 
-1. `[data] dir = …` in `cosmic.ini`, or `--data <folder>` on the command line
+Without the launcher, point the game at the disc image itself, nothing to
+unpack:
+
+```bash
+cosmic --game "Pocket Playcard Game #11 - Cosmic.iso"
+```
+
+Or copy `cosmic.exe` and `intro.avi` out of the ISO into a folder called `data`
+next to the port's executable. The port searches, in order:
+
+1. `--game <disc image or folder>` (or the older `--data <folder>`) on the command
+   line, or `[data] dir = …` in `cosmic.ini`
 2. the `COSMIC_DATA` environment variable
 3. `./data`, then the current directory
 4. `<executable dir>/data`, then the executable's directory
@@ -245,14 +261,17 @@ Settings are saved to `cosmic.ini` when the menu closes.
 | Linux | `~/.local/share/CosmicPort/Cosmic/` |
 | macOS | `~/Library/Application Support/CosmicPort/Cosmic/` |
 
-It contains `cosmic.ini` (settings), `hiscore.txt`, `cosmic.log` and
-`screenshots/`. On Windows, an existing high score from the original game
+It contains `cosmic.ini` (settings), `hiscore.txt`, `cosmic.log`,
+`screenshots/` and, if you make one, `mods/`. When RecompLauncher starts the
+game, all of these go in the game's own `recompdata` folder instead
+(`RECOMPLAUNCHER_DATA`), so the launcher can back them up and move them with the
+game. On Windows, an existing high score from the original game
 (`HKLM\SOFTWARE\Cube\Cosmic\HiScore`) is imported on first launch.
 
 ### Command line
 
 ```
-cosmic [--data <dir>] [--config <cosmic.ini>] [--windowed | --fullscreen] [--skip-intro]
+cosmic [--game <disc image or folder>] [--config <cosmic.ini>] [--windowed | --fullscreen] [--skip-intro]
        [--warp boss|ending|level2] [--autoplay <script>]
 ```
 
