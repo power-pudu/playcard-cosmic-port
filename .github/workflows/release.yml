@@ -1,0 +1,74 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "Cosmic ${GITHUB_REF_NAME#v}" --generate-notes
+
+  build:
+    needs: create
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, preset: windows-msvc, platform: windows-x64 }
+          - { os: ubuntu-latest, preset: linux, platform: linux-x64 }
+          - { os: macos-latest, preset: macos, platform: macos-universal }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux SDL3 build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols libegl1-mesa-dev libgl1-mesa-dev \
+            libdbus-1-dev libudev-dev
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - name: Package
+        id: pkg
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          name="cosmic-${version}-${{ matrix.platform }}"
+          out="dist/$name"
+          mkdir -p "$out"
+          b="build/${{ matrix.preset }}"
+          case "${{ runner.os }}" in
+            Windows) cp "$b/Release/cosmic.exe" "$b/Release/cosmic-extract.exe" "$out/" ;;
+            macOS)   cp -R "$b/cosmic.app" "$out/" && cp "$b/cosmic-extract" "$out/" ;;
+            Linux)   cp "$b/cosmic" "$b/cosmic-extract" "$out/" ;;
+          esac
+          cp README.md LICENSE "$out/"
+          cd dist
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            tar -czf "$name.tar.gz" "$name" && echo "file=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
+          elif [ "${{ runner.os }}" = "Windows" ]; then
+            7z a -tzip "$name.zip" "$name" >/dev/null && echo "file=dist/$name.zip" >> "$GITHUB_OUTPUT"
+          else
+            ditto -c -k --keepParent "$name" "$name.zip" && echo "file=dist/$name.zip" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "${{ steps.pkg.outputs.file }}" --clobber
