@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(CosmicPort VERSION 1.0.0 LANGUAGES C CXX)
+project(CosmicPort VERSION 1.0.1 LANGUAGES C CXX)
 
 # ---------------------------------------------------------------------------
 # Options

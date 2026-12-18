@@ -35,7 +35,7 @@ int Engine::Run(int argc, char** argv) {
 }
 
 bool Engine::Init(int argc, char** argv) {
-    SDL_SetAppMetadata("Cosmic", "1.0", "org.cosmicport.cosmic");
+    SDL_SetAppMetadata("Cosmic", "1.0.1", "org.cosmicport.cosmic");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
         std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         return false;
