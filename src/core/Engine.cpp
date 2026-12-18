@@ -15,8 +15,31 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace cosmic {
+
+namespace {
+// Window and taskbar icon: the map ship (RT_BITMAP 127, first of its 30 frames),
+// decoded from the player's own COSMIC.EXE and padded to a square. The game
+// files are never shipped, so the program file itself carries no icon.
+void SetWindowIconFromGame(SDL_Window* window, const assets::PeResources& pe) {
+    constexpr int kShipId = 127;
+    auto res = pe.Find(assets::ResType::Numeric(assets::RT_BITMAP), kShipId);
+    std::optional<assets::Image> ship = res ? assets::DecodeDib(*res) : std::nullopt;
+    if (!window || !ship) return;
+    assets::ApplyOriginalColorKey(*ship, kShipId);
+    const int side = std::max(ship->width, ship->height);
+    std::vector<uint32_t> px(size_t(side) * side, 0);
+    const int ox = (side - ship->width) / 2, oy = (side - ship->height) / 2;
+    for (int y = 0; y < ship->height; ++y)
+        std::copy_n(&ship->rgba[size_t(y) * ship->width], ship->width, &px[size_t(y + oy) * side + ox]);
+    if (SDL_Surface* s = SDL_CreateSurfaceFrom(side, side, SDL_PIXELFORMAT_ABGR8888, px.data(), side * 4)) {
+        if (!SDL_SetWindowIcon(window, s)) LOG_WARN("SDL_SetWindowIcon: %s", SDL_GetError());
+        SDL_DestroySurface(s);
+    }
+}
+} // namespace
 
 Engine::Engine() = default;
 Engine::~Engine() = default;
@@ -92,6 +115,7 @@ bool Engine::Init(int argc, char** argv) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cosmic", msg.c_str(), renderer_.Window());
         return false;
     }
+    SetWindowIconFromGame(renderer_.Window(), assets_.Pe());
     mixer_.Init();
     ApplyAudio();
     input_.Init(&settings_);
