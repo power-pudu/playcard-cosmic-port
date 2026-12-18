@@ -53,7 +53,7 @@ struct Context {
     audio::Mixer* mixer = nullptr;
     input::Input* input = nullptr;
     assets::AssetManager* assets = nullptr;
-    std::string introPath;
+    std::vector<uint8_t> introData; // INTRO.AVI, empty when the copy has none
     std::string prefDir;
     std::string warp; // debug: start directly in "boss", "ending" or "level2"
     std::function<void()> requestQuit;

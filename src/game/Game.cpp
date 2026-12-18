@@ -46,7 +46,7 @@ bool Game::Init() {
         else if (ctx_.warp == "level2") { weapon_ = 3; GenerateLevel(2); }
         return true;
     }
-    if (ctx_.settings->skipIntro || ctx_.introPath.empty()) StartTitle();
+    if (ctx_.settings->skipIntro || ctx_.introData.empty()) StartTitle();
     else StartIntro();
     return true;
 }
@@ -119,8 +119,7 @@ void Game::LoadSounds() {
 
 void Game::StartIntro() {
     auto ip = std::make_unique<IntroPlayer>();
-    std::ifstream f(ctx_.introPath, std::ios::binary);
-    ip->file.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+    ip->file = ctx_.introData;
     std::string err;
     if (!assets::ParseAvi(ip->file, ip->avi, &err) || std::string(ip->avi.fourcc) != "cvid") {
         LOG_WARN("intro skipped: %s", err.empty() ? "unsupported codec" : err.c_str());

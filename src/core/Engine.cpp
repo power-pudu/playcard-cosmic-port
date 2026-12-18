@@ -40,21 +40,23 @@ bool Engine::Init(int argc, char** argv) {
         std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         return false;
     }
-    std::string prefDir;
-    if (char* p = SDL_GetPrefPath("CosmicPort", "Cosmic")) { prefDir = p; SDL_free(p); }
+    const std::string prefDir = Paths::UserDir();
     LogInit((prefDir + "cosmic.log").c_str());
     prefDir_ = prefDir;
     configPath_ = prefDir + "cosmic.ini";
 
-    // Command line: --data <dir> --config <file> --windowed --fullscreen --skip-intro
+    // Command line: --game <disc image or folder> (--data <folder> is the older name),
+    // --config <file>, --windowed, --fullscreen, --skip-intro
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--config" && i + 1 < argc) configPath_ = argv[++i];
     }
     settings_ = Config::Load(configPath_);
+    std::string game = settings_.dataDir; // --game overrides it for this run only, unsaved
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
-        if (a == "--data" && i + 1 < argc) settings_.dataDir = argv[++i];
+        if ((a == "--game" || a == "--data") && i + 1 < argc) game = argv[++i];
+        else if (a.rfind("--game=", 0) == 0) game = a.substr(7);
         else if (a == "--windowed") settings_.displayMode = DisplayMode::Windowed;
         else if (a == "--fullscreen") settings_.displayMode = DisplayMode::Borderless;
         else if (a == "--skip-intro") settings_.skipIntro = true;
@@ -62,22 +64,29 @@ bool Engine::Init(int argc, char** argv) {
         else if (a == "--warp" && i + 1 < argc) warp_ = argv[++i];
     }
 
-    paths_ = Paths::Discover(settings_.dataDir);
-    if (paths_.gameExe.empty()) {
+    paths_ = Paths::Discover(game);
+    if (paths_.gameIso.empty() && paths_.gameExe.empty()) {
         const char* msg =
             "Could not find COSMIC.EXE.\n\n"
-            "Copy cosmic.exe (and intro.avi) from the original CD into a folder named 'data' "
-            "next to this program, or start it with --data <folder>, or set COSMIC_DATA.";
+            "Start the game with --game <disc image or folder>, or copy cosmic.exe (and intro.avi) "
+            "from the original CD into a folder named 'data' next to this program, or set COSMIC_DATA.";
         LOG_ERROR("%s", msg);
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cosmic", msg, nullptr);
         return false;
     }
-    LOG_INFO("data: %s", paths_.gameExe.c_str());
+    LOG_INFO("data: %s", paths_.Describe().c_str());
 
-    if (!renderer_.Init(settings_, "Cosmic")) return false;
+    std::vector<uint8_t> exe, intro;
     std::string err;
-    if (!assets_.Open(paths_.gameExe, paths_.overrideDir, &renderer_, &err)) {
-        std::string msg = "Failed to read " + paths_.gameExe + ": " + err;
+    if (!paths_.LoadGameFiles(exe, intro, &err)) {
+        std::string msg = "Failed to read " + paths_.Describe() + ": " + err;
+        LOG_ERROR("%s", msg.c_str());
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cosmic", msg.c_str(), nullptr);
+        return false;
+    }
+    if (!renderer_.Init(settings_, "Cosmic")) return false;
+    if (!assets_.Open(std::move(exe), paths_.overrideDir, &renderer_, &err)) {
+        std::string msg = "Failed to read " + paths_.Describe() + ": " + err;
         LOG_ERROR("%s", msg.c_str());
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cosmic", msg.c_str(), renderer_.Window());
         return false;
@@ -93,7 +102,7 @@ bool Engine::Init(int argc, char** argv) {
     ctx.mixer = &mixer_;
     ctx.input = &input_;
     ctx.assets = &assets_;
-    ctx.introPath = paths_.introAvi;
+    ctx.introData = std::move(intro);
     ctx.prefDir = prefDir;
     ctx.warp = warp_;
     ctx.requestQuit = [this] { running_ = false; };

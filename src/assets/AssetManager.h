@@ -18,7 +18,7 @@ namespace cosmic::assets {
 
 class AssetManager {
 public:
-    bool Open(const std::string& exePath, const std::string& overrideDir, render::Renderer* renderer, std::string* error);
+    bool Open(std::vector<uint8_t> exeImage, const std::string& overrideDir, render::Renderer* renderer, std::string* error);
     void Close();
 
     // Returns the (cached) texture for RT_BITMAP `id`. Missing ids yield an empty texture.

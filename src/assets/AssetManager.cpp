@@ -45,10 +45,10 @@ std::optional<Image> LoadOverrideImage(const fs::path& p, bool* hasAlpha) {
 }
 } // namespace
 
-bool AssetManager::Open(const std::string& exe, const std::string& overrideDir, render::Renderer* r, std::string* error) {
+bool AssetManager::Open(std::vector<uint8_t> exe, const std::string& overrideDir, render::Renderer* r, std::string* error) {
     renderer_ = r;
     overrideDir_ = overrideDir;
-    if (!pe_.Open(exe, error)) return false;
+    if (!pe_.OpenMemory(std::move(exe), error)) return false;
     if (!pe_.Find(ResType::Numeric(RT_BITMAP), 114) || !pe_.Find(ResType::Named("WAVE"), 556)) {
         if (error) *error = "this executable does not look like Cosmic (missing expected resources)";
         return false;

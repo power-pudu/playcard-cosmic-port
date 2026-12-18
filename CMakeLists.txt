@@ -62,6 +62,7 @@ add_library(cosmic_assets STATIC
   src/assets/Wav.cpp
   src/assets/Avi.cpp
   src/assets/Cinepak.cpp
+  src/assets/Iso9660.cpp
   src/assets/PngWriter.cpp)
 target_include_directories(cosmic_assets PUBLIC src)
 target_link_libraries(cosmic_assets PRIVATE cosmic_warnings)
