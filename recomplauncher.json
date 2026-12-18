@@ -1,0 +1,150 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Cosmic",
+  "repo": "power-pudu/playcard-cosmic-port",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Cosmic CD image (.iso)",
+      "help": "Pocket Playcard Game #11. The disc image from the Internet Archive's Pocket Playcard collection works as it is.",
+      "formats": [{ "type": "file", "extensions": ["iso"] }],
+      "check": { "iso9660": "COSMIC.EXE" }
+    }
+  ],
+  "start": {
+    "program": ["cosmic.exe", "cosmic", "cosmic.app"],
+    "args": ["--game={input:game}"]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{data}/cosmic.ini" }],
+      "ensure": { "meta/version": "2" }
+    }
+  ],
+  "settings": [
+    {
+      "id": "mode", "label": "Window Mode", "group": "Display",
+      "choices": [
+        { "label": "Windowed", "set": { "display/mode": "windowed" } },
+        { "label": "Borderless Fullscreen", "set": { "display/mode": "borderless" } },
+        { "label": "Exclusive Fullscreen", "set": { "display/mode": "exclusive" } }
+      ],
+      "defaults": { "display/mode": "windowed" }
+    },
+    {
+      "id": "scaling", "label": "Scaling", "group": "Display",
+      "help": "How the 640x480 picture fills the screen.",
+      "choices": [
+        { "label": "Fit (keep 4:3)", "set": { "display/scaling": "fit" } },
+        { "label": "Integer (pixel perfect)", "set": { "display/scaling": "integer" } },
+        { "label": "Stretch", "set": { "display/scaling": "stretch" } }
+      ],
+      "defaults": { "display/scaling": "fit" }
+    },
+    {
+      "id": "filter", "label": "Filtering", "group": "Display",
+      "choices": [
+        { "label": "Sharp", "set": { "display/linear_filter": "false" } },
+        { "label": "Smooth", "set": { "display/linear_filter": "true" } }
+      ],
+      "defaults": { "display/linear_filter": "false" }
+    },
+    {
+      "id": "internal", "label": "Internal Resolution", "group": "Display",
+      "help": "Draws the game at a higher resolution. Only high-resolution texture packs look sharper.",
+      "choices": [
+        { "label": "640x480 (original)", "set": { "display/internal_scale": "1" } },
+        { "label": "1280x960", "set": { "display/internal_scale": "2" } },
+        { "label": "1920x1440", "set": { "display/internal_scale": "3" } },
+        { "label": "2560x1920", "set": { "display/internal_scale": "4" } }
+      ],
+      "defaults": { "display/internal_scale": "1" }
+    },
+    {
+      "id": "vsync", "label": "VSync", "group": "Performance",
+      "choices": [
+        { "label": "On", "set": { "display/vsync": "true" } },
+        { "label": "Off", "set": { "display/vsync": "false" } }
+      ],
+      "defaults": { "display/vsync": "true" }
+    },
+    {
+      "id": "fps", "label": "Frame Rate Limit", "group": "Performance",
+      "help": "Used when VSync is off. The game runs the same at any frame rate.",
+      "when": { "display/vsync": "false" },
+      "choices": [
+        { "label": "Uncapped", "set": { "performance/fps_limit": "0" } },
+        { "label": "60 fps", "set": { "performance/fps_limit": "60" } },
+        { "label": "120 fps", "set": { "performance/fps_limit": "120" } },
+        { "label": "144 fps", "set": { "performance/fps_limit": "144" } },
+        { "label": "240 fps", "set": { "performance/fps_limit": "240" } }
+      ],
+      "defaults": { "performance/fps_limit": "0" }
+    },
+    {
+      "id": "showfps", "label": "Show FPS", "group": "Performance", "advanced": true,
+      "choices": [
+        { "label": "Off", "set": { "performance/show_fps": "false" } },
+        { "label": "On", "set": { "performance/show_fps": "true" } }
+      ],
+      "defaults": { "performance/show_fps": "false" }
+    },
+    {
+      "id": "master", "label": "Master Volume", "group": "Audio",
+      "slider": { "key": "audio/master", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "audio/master": "100" }
+    },
+    {
+      "id": "music", "label": "Music Volume", "group": "Audio",
+      "slider": { "key": "audio/music", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "audio/music": "80" }
+    },
+    {
+      "id": "sfx", "label": "Effects Volume", "group": "Audio",
+      "slider": { "key": "audio/sfx", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "audio/sfx": "100" }
+    },
+    {
+      "id": "autofire", "label": "Auto-Fire", "group": "Gameplay",
+      "help": "The original fires once per press. Auto-fire keeps shooting while the button is held.",
+      "choices": [
+        { "label": "Off (original)", "set": { "input/auto_fire": "false" } },
+        { "label": "On", "set": { "input/auto_fire": "true" } }
+      ],
+      "defaults": { "input/auto_fire": "false" }
+    },
+    {
+      "id": "fixes", "label": "Fix Original Bugs", "group": "Gameplay",
+      "help": "Fixes five bugs of the 2000 release, like the wrong wormhole coordinates.",
+      "choices": [
+        { "label": "On", "set": { "gameplay/fix_original_bugs": "true" } },
+        { "label": "Off (exactly as released)", "set": { "gameplay/fix_original_bugs": "false" } }
+      ],
+      "defaults": { "gameplay/fix_original_bugs": "true" }
+    },
+    {
+      "id": "intro", "label": "Intro Movie", "group": "Gameplay",
+      "choices": [
+        { "label": "Play it", "set": { "gameplay/skip_intro": "false" } },
+        { "label": "Skip it", "set": { "gameplay/skip_intro": "true" } }
+      ],
+      "defaults": { "gameplay/skip_intro": "false" }
+    }
+  ],
+  "saves": ["{data}/hiscore.txt", "{data}/cosmic.ini"],
+  "folders": {
+    "logs": [{ "path": "{data}" }],
+    "mods": [{ "path": "{data}/mods" }],
+    "screenshots": [{ "path": "{data}/screenshots" }]
+  },
+  "actions": [
+    { "id": "mods", "label": "Open Mods Folder", "help": "Replacement sprites (bitmaps/<id>.png) and sounds (sounds/<id>.wav).", "open": "mods" },
+    { "id": "screenshots", "label": "Open Screenshots", "help": "Saved with F12.", "open": "screenshots" }
+  ],
+  "exit_codes": {
+    "1": "Cosmic couldn't start: it couldn't read your copy of the game or open its window. The log has the reason."
+  }
+}
