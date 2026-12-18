@@ -57,6 +57,7 @@ bool Engine::Init(int argc, char** argv) {
         std::string a = argv[i];
         if ((a == "--game" || a == "--data") && i + 1 < argc) game = argv[++i];
         else if (a.rfind("--game=", 0) == 0) game = a.substr(7);
+        else if (!a.empty() && a[0] != '-' && i == argc - 1 && std::filesystem::exists(a)) game = a; // dropped onto the .exe
         else if (a == "--windowed") settings_.displayMode = DisplayMode::Windowed;
         else if (a == "--fullscreen") settings_.displayMode = DisplayMode::Borderless;
         else if (a == "--skip-intro") settings_.skipIntro = true;
