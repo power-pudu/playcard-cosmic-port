@@ -59,7 +59,7 @@ jobs:
             macOS)   cp -R "$b/cosmic.app" "$out/" && cp "$b/cosmic-extract" "$out/" ;;
             Linux)   cp "$b/cosmic" "$b/cosmic-extract" "$out/" ;;
           esac
-          cp README.md LICENSE "$out/"
+          cp recomplauncher.json README.md LICENSE "$out/"
           cd dist
           if [ "${{ runner.os }}" = "Linux" ]; then
             tar -czf "$name.tar.gz" "$name" && echo "file=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
